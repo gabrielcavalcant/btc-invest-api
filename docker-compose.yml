@@ -45,7 +45,10 @@ services:
     build: .
     command: ['node', 'dist/server.js']
     env_file: .env
-    environment: *docker-env
+    environment:
+      <<: *docker-env
+      # Client IP comes from the nginx of the "web" service (Docker private network)
+      TRUST_PROXY: uniquelocal
     ports:
       - '3000:3000'
     depends_on:

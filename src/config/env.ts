@@ -21,6 +21,18 @@ const schema = z.object({
 
   CORS_ORIGIN: z.string().default('*'),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(100),
+  /**
+   * Which proxies may set X-Forwarded-For (the client IP used by the rate limit).
+   * "false" (default): nobody, the API is reached directly. Behind a proxy, list its
+   * addresses/CIDRs (or "loopback", "uniquelocal"). Never "true" when the API port is
+   * also public: any client could fake its IP and skip the limit.
+   */
+  TRUST_PROXY: z
+    .string()
+    .default('false')
+    .transform((v): boolean | string =>
+      v === 'true' ? true : v === 'false' || v === '' ? false : v,
+    ),
 
   QUOTE_PROVIDER: z.enum(['mercadobitcoin', 'fake']).default('mercadobitcoin'),
   QUOTE_URL: z.string().url().default('https://www.mercadobitcoin.net/api/BTC/ticker/'),

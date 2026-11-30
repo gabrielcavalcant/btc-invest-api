@@ -311,7 +311,7 @@ src/
 - **Consistência e concorrência:** cada operação financeira roda em uma transação (`UnitOfWork`) e trava a linha da conta (`SELECT … FOR UPDATE`). Duas requisições simultâneas nunca gastam o mesmo saldo; o banco ainda tem `CHECK (balance_cents >= 0)` como última barreira.
 - **Escalabilidade:** API sem estado (JWT), cache de cotação e contador de rate limit compartilhados no Redis, e o worker é um processo separado — API e worker escalam de forma independente (`docker compose up --scale api=3` atrás de um balanceador).
 - **Cache:** a cotação fica 10 s no Redis, protegendo a API externa de picos; se ela cair, a última cotação conhecida (até 5 min) é usada.
-- **Segurança:** senhas com bcrypt, JWT com expiração, `helmet`, CORS configurável, rate limit global e mais restrito no login (anti força bruta), resposta de login que não revela se o e-mail existe (inclusive no tempo de resposta), validação de todas as entradas, limite de tamanho de corpo e redação de senhas/tokens nos logs.
+- **Segurança:** senhas com bcrypt, JWT com expiração, `helmet`, CORS configurável, rate limit global e mais restrito no login (anti força bruta) e no cadastro (anti bots), IP do cliente só aceito de proxies confiáveis (`TRUST_PROXY`, para ninguém burlar o limite forjando `X-Forwarded-For`), resposta de login que não revela se o e-mail existe (inclusive no tempo de resposta), validação de todas as entradas, limite de tamanho de corpo, redação de senhas/tokens nos logs, headers de segurança também no nginx do front e `npm audit` + Dependabot no CI.
 - **Logs:** estruturados com pino (JSON em produção, formatados em desenvolvimento).
 - **Migrations:** o schema só muda por migrations versionadas (`synchronize` desligado).
 

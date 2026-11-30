@@ -30,6 +30,8 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+      # Fails on high or critical vulnerabilities in the dependencies
+      - run: npm audit --audit-level=high
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
@@ -48,6 +50,8 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+      # Fails on high or critical vulnerabilities in the dependencies
+      - run: npm audit --audit-level=high
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
