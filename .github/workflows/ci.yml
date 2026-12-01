@@ -66,7 +66,12 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - run: cp .env.example .env
+      # Offline quote: Mercado Bitcoin answers 403 to GitHub runner IPs, and the
+      # e2e flow does not depend on the price, so the stack must not depend on it either.
+      - run: |
+          cp .env.example .env
+          sed -i 's/^QUOTE_PROVIDER=.*/QUOTE_PROVIDER=fake/' .env
+          grep -q '^QUOTE_PROVIDER=fake$' .env
       - run: docker compose up -d --build api web
       # Containers up is not API ready: wait until it answers through nginx
       - run: |
