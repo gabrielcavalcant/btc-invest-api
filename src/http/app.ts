@@ -30,7 +30,7 @@ export async function buildApp(deps: AppDeps, logger: FastifyServerOptions['logg
   const { env } = deps;
   const app = Fastify({
     logger,
-    trustProxy: true,
+    trustProxy: env.TRUST_PROXY,
     bodyLimit: 16 * 1024,
   });
 

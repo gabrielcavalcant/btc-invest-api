@@ -1,8 +1,7 @@
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
 import type { FastifyInstance } from 'fastify';
-import type { ZodTypeAny } from 'zod';
-import { zodToJsonSchema } from 'zod-to-json-schema';
+import { z, type ZodType } from 'zod';
 
 /**
  * Interactive API docs (OpenAPI 3) at /docs, raw spec at /docs/json.
@@ -43,25 +42,21 @@ export async function registerDocs(app: FastifyInstance) {
 }
 
 /** JSON schema of the zod input (before transforms), for the OpenAPI docs. */
-// Non-generic view of the converter: matching zod's generics here hits TS2589 (excessively deep type)
-const toJsonSchema = zodToJsonSchema as unknown as (
-  schema: ZodTypeAny,
-  options: Record<string, unknown>,
-) => Record<string, unknown>;
-
-export function jsonSchemaOf(schema: ZodTypeAny) {
-  return toJsonSchema(schema, {
-    target: 'openApi3',
-    $refStrategy: 'none',
-    effectStrategy: 'input',
-  });
+export function jsonSchemaOf(schema: ZodType) {
+  const jsonSchema = z.toJSONSchema(schema, {
+    target: 'openapi-3.0',
+    io: 'input',
+    unrepresentable: 'any',
+  }) as Record<string, unknown>;
+  delete jsonSchema.$schema; // OpenAPI 3.0 does not accept the $schema keyword
+  return jsonSchema;
 }
 
 /**
  * Documents a request body accepted both as an HTML form and as JSON. The form comes first,
  * so the Swagger UI shows one input per field instead of a raw JSON text box.
  */
-export function bodyOf(schema: ZodTypeAny) {
+export function bodyOf(schema: ZodType) {
   return {
     body: jsonSchemaOf(schema),
     consumes: ['application/x-www-form-urlencoded', 'application/json'],

@@ -15,16 +15,21 @@ export function publicAccountRoutes(deps: { useCases: UseCases; authenticate: Au
       summary: 'Creates an account',
       ...bodyOf(registerBody),
     };
-    app.post('/account', { schema: registerSchema }, async (request, reply) => {
-      const input = registerBody.parse(request.body);
-      const account = await deps.useCases.registerAccount.execute(input);
-      return reply.status(201).send({
-        id: account.id,
-        name: account.name,
-        email: account.email,
-        createdAt: account.createdAt.toISOString(),
-      });
-    });
+    app.post(
+      '/account',
+      // sign-up bots: a person creates one account, not dozens per IP
+      { config: { rateLimit: { max: 10, timeWindow: '10 minutes' } }, schema: registerSchema },
+      async (request, reply) => {
+        const input = registerBody.parse(request.body);
+        const account = await deps.useCases.registerAccount.execute(input);
+        return reply.status(201).send({
+          id: account.id,
+          name: account.name,
+          email: account.email,
+          createdAt: account.createdAt.toISOString(),
+        });
+      },
+    );
 
     app.post(
       '/login',
